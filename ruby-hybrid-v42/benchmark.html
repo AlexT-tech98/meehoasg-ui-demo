@@ -1,0 +1,416 @@
+<!doctype html>
+<html lang="vi" data-theme="tet-2027" data-effects="full">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>MEEHOASG OPS · Ruby Hybrid Performance Benchmark</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23713038'/%3E%3Ctext x='32' y='44' text-anchor='middle' font-family='sans-serif' font-size='34' font-weight='700' fill='%23ffe2b7'%3EM%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles/tokens.css">
+<link rel="stylesheet" href="styles/shell-and-hybrid.css">
+<link rel="stylesheet" href="styles/modules-and-overlays.css">
+<style>
+  /* Baseline-emulated stress profile: heavy per-card backdrop-filter + no content-visibility optimization */
+  html.baseline-emulated * {
+    content-visibility: visible !important;
+  }
+  html.baseline-emulated article,
+  html.baseline-emulated .nh-card,
+  html.baseline-emulated .rh-card,
+  html.baseline-emulated .rh-table tbody tr,
+  html.baseline-emulated .order,
+  html.baseline-emulated .prod-card,
+  html.baseline-emulated .order-card,
+  html.baseline-emulated .ledger-row,
+  html.baseline-emulated .glass-card,
+  html.baseline-emulated .hy-card,
+  html.baseline-emulated .card {
+    -webkit-backdrop-filter: blur(22px) saturate(1.45) !important;
+    backdrop-filter: blur(22px) saturate(1.45) !important;
+    box-shadow: var(--shadow-overlay) !important;
+    will-change: transform, backdrop-filter !important;
+  }
+
+  /* Interactive Lab UI when opened directly without ?profile=baseline */
+  .bench-lab {
+    position: relative;
+    z-index: 5;
+    max-width: 1180px;
+    margin: var(--space-6) auto;
+    padding: var(--space-5);
+    color: var(--ink);
+    font-family: var(--font-ui);
+    font-variant-numeric: tabular-nums;
+  }
+  .bench-panel {
+    background: var(--glass-sidebar);
+    border: 1px solid var(--line);
+    border-radius: var(--r-lg);
+    padding: var(--space-5);
+    margin-bottom: var(--space-4);
+    backdrop-filter: blur(var(--blur-chrome));
+  }
+  .bench-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
+    margin-bottom: var(--space-3);
+  }
+  .bench-head h1 {
+    margin: 0;
+    font-size: 20px;
+    font-weight: 700;
+  }
+  .bench-sub {
+    margin: var(--space-1) 0 0;
+    font-size: 13px;
+    color: var(--mut);
+  }
+  .bench-controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    align-items: center;
+  }
+  .bench-btn {
+    min-height: var(--space-10);
+    padding: var(--space-2) var(--space-3);
+    border-radius: var(--r-sm);
+    border: 1px solid var(--line);
+    background: var(--glass-btn);
+    color: var(--ink);
+    font: 600 13px/1.2 var(--font-ui);
+    cursor: pointer;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+  }
+  .bench-btn.primary {
+    background: var(--cta-bg);
+    color: var(--cta-ink);
+    border-color: transparent;
+  }
+  .bench-table-wrap {
+    overflow-x: auto;
+  }
+  .bench-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12.5px;
+  }
+  .bench-table th,
+  .bench-table td {
+    padding: var(--space-2) var(--space-3);
+    border-bottom: 1px solid var(--line-subtle);
+    text-align: left;
+    white-space: nowrap;
+  }
+  .bench-table th {
+    color: var(--accent);
+    font-weight: 600;
+  }
+  .bench-pill {
+    display: inline-block;
+    padding: var(--space-1) var(--space-2);
+    border-radius: var(--r-pill);
+    font-size: 11px;
+    font-weight: 600;
+    background: var(--success-bg);
+    color: var(--success);
+  }
+  .bench-pill.warn {
+    background: var(--danger-bg);
+    color: var(--danger);
+  }
+  .bench-hidden { display: none !important; }
+</style>
+</head>
+<body>
+<div id="wall" aria-hidden="true"></div>
+<canvas id="fireworksCanvas" aria-hidden="true"></canvas>
+<div id="opening" class="opening bench-hidden" aria-hidden="true"></div>
+
+<div id="benchLab" class="bench-lab bench-hidden">
+  <div class="bench-panel">
+    <div class="bench-head">
+      <div>
+        <h1>Ruby Hybrid Performance Benchmark Harness</h1>
+        <p class="bench-sub">Đối chiếu Baseline-emulated (blur từng card + pháo hoa liên tục 700ms) vs Ruby Hybrid (full / lite / off)</p>
+      </div>
+      <div class="bench-controls">
+        <select id="benchCount" class="bench-btn" aria-label="Số đơn hàng">
+          <option value="50">50 đơn</option>
+          <option value="100" selected>100 đơn</option>
+          <option value="200">200 đơn</option>
+        </select>
+        <button type="button" class="bench-btn" id="btnRunHybrid">Chạy Hybrid (Full)</button>
+        <button type="button" class="bench-btn" id="btnRunBaseline">Chạy Baseline-emulated</button>
+        <a class="bench-btn primary" href="index.html?skipSplash=1&count=100">Mở App chính</a>
+      </div>
+    </div>
+    <div id="benchStatus" class="bench-sub">Sẵn sàng. Chạy <code>node scripts/perf-audit.mjs</code> để thu thập đầy đủ CDP Desktop (1440×900) &amp; Mobile (390×844), hoặc bấm nút để đo trực tiếp trên trình duyệt này.</div>
+  </div>
+  <div class="bench-panel">
+    <div class="bench-table-wrap">
+      <table class="bench-table">
+        <thead>
+          <tr>
+            <th>Chế độ</th>
+            <th>Số đơn</th>
+            <th>P95 Frame Gap</th>
+            <th>Slow Frames (&gt;33.3ms)</th>
+            <th>Chuyển Module</th>
+            <th>Mở Drawer</th>
+            <th>Click → Paint</th>
+            <th>Trạng thái</th>
+          </tr>
+        </thead>
+        <tbody id="benchBody">
+          <tr><td colspan="8" style="color:var(--mut)">Chưa có mẫu đo trong phiên hiện tại.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<div id="appRoot"></div>
+<div id="overlayHost"></div>
+<div id="toastHost" aria-live="polite" aria-atomic="true"></div>
+
+<script src="js/store.js"></script>
+<script src="js/fireworks.js"></script>
+<script src="js/overlays.js"></script>
+<script src="js/view-production.js"></script>
+<script src="js/view-orders.js"></script>
+<script src="js/view-modules.js"></script>
+<script src="js/shell.js"></script>
+<script>
+(function () {
+  'use strict';
+  var params = new URLSearchParams(window.location.search);
+  var profile = params.get('profile') || 'lab'; // 'baseline' | 'hybrid' | 'lab'
+
+  // Continuous 700ms unpaused heavy Canvas 2D fireworks emulator for Baseline comparison
+  function startBaselineFireworks() {
+    if (window.MEE_HYBRID && window.MEE_HYBRID.fireworks) {
+      window.MEE_HYBRID.fireworks.setMode('off');
+    }
+    var canvas = document.getElementById('fireworksCanvas');
+    if (!canvas || !canvas.getContext) return;
+    var ctx = canvas.getContext('2d');
+    var particles = [];
+    var colors = ['#FFE8C1', '#F7C97E', '#FFA499', '#FFE2B7', '#FFFFFF'];
+
+    function resize() {
+      var dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = Math.floor(window.innerWidth * dpr);
+      canvas.height = Math.floor(window.innerHeight * dpr);
+      canvas.style.width = window.innerWidth + 'px';
+      canvas.style.height = window.innerHeight + 'px';
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+    window.addEventListener('resize', resize);
+    resize();
+
+    function spawnBurst() {
+      var cx = window.innerWidth * (0.15 + Math.random() * 0.7);
+      var cy = window.innerHeight * (0.12 + Math.random() * 0.45);
+      var color = colors[Math.floor(Math.random() * colors.length)];
+      for (var i = 0; i < 42; i++) {
+        if (particles.length >= 240) particles.shift();
+        var angle = (Math.PI * 2 * i) / 42;
+        var spd = 60 + Math.random() * 140;
+        particles.push({
+          x: cx, y: cy, vx: Math.cos(angle) * spd, vy: Math.sin(angle) * spd,
+          life: 1.6, age: 0, color: color
+        });
+      }
+    }
+    spawnBurst();
+    var spawnTimer = setInterval(spawnBurst, 700);
+
+    var last = performance.now();
+    var running = true;
+    function tick(now) {
+      if (!running) return;
+      var dt = Math.min(0.05, (now - last) / 1000);
+      last = now;
+      ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+      ctx.save();
+      ctx.shadowBlur = 10;
+      ctx.shadowColor = '#FFE2B7';
+      for (var i = particles.length - 1; i >= 0; i--) {
+        var p = particles[i];
+        p.age += dt;
+        if (p.age >= p.life) {
+          particles.splice(i, 1);
+          continue;
+        }
+        p.vx *= 0.96;
+        p.vy = p.vy * 0.96 + 60 * dt;
+        p.x += p.vx * dt;
+        p.y += p.vy * dt;
+        ctx.globalAlpha = Math.max(0, 1 - p.age / p.life) * 0.65;
+        ctx.fillStyle = p.color;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, 2.2, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
+      requestAnimationFrame(tick);
+    }
+    requestAnimationFrame(tick);
+    return function stop() {
+      running = false;
+      clearInterval(spawnTimer);
+      ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+    };
+  }
+
+  window.__MEE_BENCHMARK__ = {
+    enableBaselineStress: function () {
+      document.documentElement.classList.add('baseline-emulated');
+      if (!window.__MEE_STOP_BASELINE_FW__) {
+        window.__MEE_STOP_BASELINE_FW__ = startBaselineFireworks();
+      }
+    },
+    disableBaselineStress: function () {
+      document.documentElement.classList.remove('baseline-emulated');
+      if (window.__MEE_STOP_BASELINE_FW__) {
+        window.__MEE_STOP_BASELINE_FW__();
+        window.__MEE_STOP_BASELINE_FW__ = null;
+      }
+    },
+    sampleScrollFrames: function (durationMs) {
+      return new Promise(function (resolve) {
+        var gaps = [];
+        var last = performance.now();
+        var start = last;
+        var dur = Number(durationMs) || 1600;
+        var scrollDir = 1;
+        var stepTimer = setInterval(function () {
+          var maxScroll = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+          if (maxScroll > 0) {
+            var next = window.scrollY + scrollDir * 140;
+            if (next >= maxScroll) { next = maxScroll; scrollDir = -1; }
+            if (next <= 0) { next = 0; scrollDir = 1; }
+            window.scrollTo(0, next);
+          }
+        }, 32);
+
+        function frame(now) {
+          gaps.push(now - last);
+          last = now;
+          if (now - start < dur) {
+            requestAnimationFrame(frame);
+          } else {
+            clearInterval(stepTimer);
+            var sorted = gaps.slice().sort(function (a, b) { return a - b; });
+            var p95Idx = Math.min(sorted.length - 1, Math.floor(sorted.length * 0.95));
+            var slow = gaps.filter(function (g) { return g > 33.3; }).length;
+            resolve({
+              frames: gaps.length,
+              p95FrameGapMs: Number((sorted[p95Idx] || 16.7).toFixed(2)),
+              avgFrameGapMs: Number((gaps.reduce(function (a, b) { return a + b; }, 0) / Math.max(1, gaps.length)).toFixed(2)),
+              slowFramesPct: Number(((slow / Math.max(1, gaps.length)) * 100).toFixed(2))
+            });
+          }
+        }
+        requestAnimationFrame(frame);
+      });
+    }
+  };
+
+  if (profile === 'baseline') {
+    window.__MEE_BENCHMARK__.enableBaselineStress();
+    return;
+  }
+
+  if (profile === 'lab') {
+    var lab = document.getElementById('benchLab');
+    if (lab) lab.classList.remove('bench-hidden');
+    var appRoot = document.getElementById('appRoot');
+    var bodyEl = document.getElementById('benchBody');
+    var statusEl = document.getElementById('benchStatus');
+
+    function measureOp(fn) {
+      return new Promise(function (resolve) {
+        var t0 = performance.now();
+        fn();
+        requestAnimationFrame(function () {
+          requestAnimationFrame(function () {
+            resolve(Number((performance.now() - t0).toFixed(2)));
+          });
+        });
+      });
+    }
+
+    async function runInteractive(isBaseline) {
+      var count = Number(document.getElementById('benchCount').value || 100);
+      if (statusEl) statusEl.textContent = 'Đang đo ' + (isBaseline ? 'Baseline-emulated' : 'Ruby Hybrid (Full)') + ' · ' + count + ' đơn…';
+      if (isBaseline) {
+        window.__MEE_BENCHMARK__.enableBaselineStress();
+      } else {
+        window.__MEE_BENCHMARK__.disableBaselineStress();
+        if (window.MEE_HYBRID && window.MEE_HYBRID.store) {
+          window.MEE_HYBRID.store.setEffects('full');
+        }
+      }
+      if (window.MEE_HYBRID && window.MEE_HYBRID.store) {
+        window.MEE_HYBRID.store.setRole('THO_OPS');
+        window.MEE_HYBRID.store.setDatasetSize(count);
+        window.MEE_HYBRID.store.setModule('production');
+      }
+      await new Promise(function (r) { setTimeout(r, 200); });
+      var scrollRes = await window.__MEE_BENCHMARK__.sampleScrollFrames(1500);
+      var modMs = await measureOp(function () {
+        if (window.MEE_HYBRID && window.MEE_HYBRID.navigate) window.MEE_HYBRID.navigate('orders');
+        else if (window.MEE_HYBRID && window.MEE_HYBRID.store) window.MEE_HYBRID.store.setModule('orders');
+      });
+      var drawerMs = await measureOp(function () {
+        if (window.MEE_HYBRID && window.MEE_HYBRID.overlays && window.MEE_HYBRID.overlays.openDrawer) {
+          window.MEE_HYBRID.overlays.openDrawer('MEE-270129-A01', 'orders');
+        }
+      });
+      if (window.MEE_HYBRID && window.MEE_HYBRID.overlays && window.MEE_HYBRID.overlays.closeAll) {
+        window.MEE_HYBRID.overlays.closeAll();
+      }
+      var clickMs = await measureOp(function () {
+        if (window.MEE_HYBRID && window.MEE_HYBRID.store) {
+          window.MEE_HYBRID.store.changeStatus('MEE-270129-A02', 'Chờ giao');
+        }
+      });
+      if (isBaseline) window.__MEE_BENCHMARK__.disableBaselineStress();
+
+      if (bodyEl) {
+        if (bodyEl.querySelector('td[colspan]')) bodyEl.innerHTML = '';
+        var tr = document.createElement('tr');
+        var pass = scrollRes.p95FrameGapMs <= 34;
+        tr.innerHTML =
+          '<td>' + (isBaseline ? 'Baseline-emulated' : 'Ruby Hybrid (full)') + '</td>' +
+          '<td>' + count + '</td>' +
+          '<td>' + scrollRes.p95FrameGapMs + ' ms</td>' +
+          '<td>' + scrollRes.slowFramesPct + '%</td>' +
+          '<td>' + modMs + ' ms</td>' +
+          '<td>' + drawerMs + ' ms</td>' +
+          '<td>' + clickMs + ' ms</td>' +
+          '<td><span class="bench-pill ' + (pass ? '' : 'warn') + '">' + (pass ? 'PASS' : 'HEAVY') + '</span></td>';
+        bodyEl.prepend(tr);
+      }
+      if (statusEl) statusEl.textContent = 'Hoàn tất đo ' + (isBaseline ? 'Baseline-emulated' : 'Ruby Hybrid') + ' (' + count + ' đơn).';
+      if (appRoot) appRoot.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+
+    var b1 = document.getElementById('btnRunHybrid');
+    var b2 = document.getElementById('btnRunBaseline');
+    if (b1) b1.onclick = function () { runInteractive(false); };
+    if (b2) b2.onclick = function () { runInteractive(true); };
+  }
+})();
+</script>
+</body>
+</html>
