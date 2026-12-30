@@ -9,7 +9,7 @@
 
   var NS = (window.MEE_HYBRID = window.MEE_HYBRID || {});
 
-  var PALETTE_JADE = ['#FFFFFF', '#CCF8FF', '#7CECF5', '#FFE8B8', '#A6F2FF', '#E8FDFF'];
+  var PALETTE_JADE = ['#FFFDF5', '#FFE599', '#FFD166', '#FFB8A8', '#FFFFFF', '#B8F7FF'];
   var PALETTE_RUBY = ['#FFE8C1', '#F7C97E', '#FFF8EC', '#FFD0BE', '#FFA499', '#FFE2B7'];
 
   var canvas = null;
@@ -29,6 +29,7 @@
   var scrollTimer = null;
   var tempTimer = null;
   var ambientTimer = null;
+  var initialShotTimer = null;
   var rafId = null;
   var lastTs = 0;
 
@@ -107,7 +108,15 @@
     }
   }
 
+  function clearAmbientTimers() {
+    clearTimeout(ambientTimer);
+    ambientTimer = null;
+    clearTimeout(initialShotTimer);
+    initialShotTimer = null;
+  }
+
   function clearCanvasAndStop() {
+    clearAmbientTimers();
     rockets.length = 0;
     particles.length = 0;
     if (rafId) {
@@ -147,7 +156,7 @@
 
     for (var i = 0; i < actual; i++) {
       var angle = (Math.PI * 2 * i) / actual + (Math.random() - 0.5) * 0.25;
-      var spd = (42 + Math.random() * 88) * (speedScale || 1);
+      var spd = (68 + Math.random() * 135) * (speedScale || 1);
       var depth = 0.55 + Math.random() * 0.5;
       particles.push({
         x: x,
@@ -159,9 +168,9 @@
         drag: 0.945 - Math.random() * 0.015,
         gravity: 48 + Math.random() * 24,
         age: 0,
-        life: (0.85 + Math.random() * 0.7) * (lifeScale || 1),
-        size: (0.95 + Math.random() * 1.15) * depth,
-        alpha: (0.55 + Math.random() * 0.4) * depth,
+        life: (1.05 + Math.random() * 0.7) * (lifeScale || 1),
+        size: (1.55 + Math.random() * 1.45) * depth,
+        alpha: (0.65 + Math.random() * 0.35) * depth,
         twinkle: Math.random() > 0.45,
         phase: Math.random() * Math.PI * 2,
         c: Math.random() > 0.7 ? secondary : primary
@@ -203,13 +212,13 @@
     ctx.clearRect(0, 0, width, height);
     canvasDirty = rockets.length > 0 || particles.length > 0;
 
-    var masterOpacity = mode === 'lite' ? 0.34 : 0.48;
+    var masterOpacity = mode === 'lite' ? 0.58 : 0.88;
     var i;
 
     for (i = rockets.length - 1; i >= 0; i--) {
       var r = rockets[i];
       r.trail.push({ x: r.x, y: r.y });
-      if (r.trail.length > 5) r.trail.shift();
+      if (r.trail.length > 7) r.trail.shift();
       r.vy += r.gravity * dt;
       r.x += r.vx * dt;
       r.y += r.vy * dt;
@@ -220,9 +229,19 @@
         var ta = ((t + 1) / r.trail.length) * masterOpacity * 0.75;
         ctx.fillStyle = 'rgba(' + r.c.r + ',' + r.c.g + ',' + r.c.b + ',' + ta.toFixed(3) + ')';
         ctx.beginPath();
-        ctx.arc(pt.x, pt.y, 1.2, 0, Math.PI * 2);
+        ctx.arc(pt.x, pt.y, 2.0, 0, Math.PI * 2);
         ctx.fill();
       }
+
+      ctx.fillStyle = 'rgba(' + r.c.r + ',' + r.c.g + ',' + r.c.b + ',' + (masterOpacity * 0.25).toFixed(3) + ')';
+      ctx.beginPath();
+      ctx.arc(r.x, r.y, 5.2, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = 'rgba(' + r.c.r + ',' + r.c.g + ',' + r.c.b + ',' + masterOpacity.toFixed(3) + ')';
+      ctx.beginPath();
+      ctx.arc(r.x, r.y, 2.8, 0, Math.PI * 2);
+      ctx.fill();
 
       if (r.age >= r.fuse) {
         spawnBurstParticles(r.x, r.y, r.burstCount || 22, 0.95, 1.0);
@@ -249,19 +268,24 @@
 
       var decay = Math.pow(1 - prog, 1.75);
       var twinkle = p.twinkle ? 0.74 + 0.26 * Math.sin(p.age * 16 + p.phase) : 1;
-      var alpha = Math.max(0, Math.min(1, p.alpha * decay * twinkle * masterOpacity * 1.8));
+      var alpha = Math.max(0, Math.min(1, p.alpha * decay * twinkle * masterOpacity * 1.25));
 
-      ctx.strokeStyle = 'rgba(' + p.c.r + ',' + p.c.g + ',' + p.c.b + ',' + (alpha * 0.72).toFixed(3) + ')';
-      ctx.lineWidth = p.size;
+      ctx.strokeStyle = 'rgba(' + p.c.r + ',' + p.c.g + ',' + p.c.b + ',' + (alpha * 0.8).toFixed(3) + ')';
+      ctx.lineWidth = p.size * 1.05;
       ctx.lineCap = 'round';
       ctx.beginPath();
       ctx.moveTo(p.px, p.py);
       ctx.lineTo(p.x, p.y);
       ctx.stroke();
 
+      ctx.fillStyle = 'rgba(' + p.c.r + ',' + p.c.g + ',' + p.c.b + ',' + (alpha * 0.24).toFixed(3) + ')';
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.size * 2.1, 0, Math.PI * 2);
+      ctx.fill();
+
       ctx.fillStyle = 'rgba(' + p.c.r + ',' + p.c.g + ',' + p.c.b + ',' + alpha.toFixed(3) + ')';
       ctx.beginPath();
-      ctx.arc(p.x, p.y, p.size * 0.85, 0, Math.PI * 2);
+      ctx.arc(p.x, p.y, p.size * 0.9, 0, Math.PI * 2);
       ctx.fill();
     }
 
@@ -274,30 +298,32 @@
     }
   }
 
+  function fireAmbientRocket() {
+    var sx = width * (0.14 + Math.random() * 0.72);
+    var sy = Math.min(height * 0.55, 420);
+    var tx = width * (0.16 + Math.random() * 0.72);
+    var ty = Math.min(Math.max(48, height - 110), 72 + Math.random() * 148);
+    var count = mode === 'lite' ? 16 : (isMobileViewport() ? 20 : 28);
+    launchRocket(sx, sy, tx, ty, count);
+  }
+
   function scheduleAmbient() {
     clearTimeout(ambientTimer);
     ambientTimer = null;
     if (mode === 'off' || reducedMotion || theme === 'default') return;
-    var minDelay = mode === 'lite' ? 4200 : 2800;
-    var maxSpan = mode === 'lite' ? 2300 : 1700; // 2800-4500ms in full mode
+    var minDelay = mode === 'lite' ? 4000 : 2200;
+    var maxSpan = mode === 'lite' ? 2200 : 1600;
     var delay = minDelay + Math.random() * maxSpan;
     ambientTimer = setTimeout(function () {
       if (!isPaused() && theme !== 'default') {
-        var rightSide = Math.random() < 0.65;
-        var sx = rightSide ? width * (0.72 + Math.random() * 0.22) : width * (0.06 + Math.random() * 0.14);
-        var sy = Math.min(height * 0.34, 240);
-        var tx = rightSide ? width * (0.75 + Math.random() * 0.18) : width * (0.08 + Math.random() * 0.14);
-        var ty = 34 + Math.random() * 82;
-        var count = mode === 'lite' ? 14 : (isMobileViewport() ? 18 : 26);
-        launchRocket(sx, sy, tx, ty, count);
+        fireAmbientRocket();
       }
       scheduleAmbient();
     }, delay);
   }
 
   function triggerBurst(x, y, kind) {
-    if (isPaused() || !canvas || !ctx) return;
-    if (theme === 'default' && kind === 'ambient') return;
+    if (isPaused() || !canvas || !ctx || theme === 'default') return;
     var px = Number.isFinite(Number(x)) ? Number(x) : width * 0.5;
     var py = Number.isFinite(Number(y)) ? Number(y) : height * 0.35;
     if (kind === 'touch') {
@@ -307,16 +333,16 @@
       var celCount = mode === 'lite' ? 18 : (isMobileViewport() ? 24 : 34);
       spawnBurstParticles(px, py, celCount, 1.05, 1.05);
     } else {
-      var ambCount = mode === 'lite' ? 14 : (isMobileViewport() ? 18 : 24);
+      var ambCount = mode === 'lite' ? 16 : (isMobileViewport() ? 20 : 28);
       spawnBurstParticles(px, py, ambCount, 0.9, 0.95);
     }
   }
 
   function triggerCelebrate() {
-    if (isPaused() || !canvas || !ctx) return;
+    if (isPaused() || !canvas || !ctx || theme === 'default') return;
     triggerBurst(width * 0.82, 74, 'celebrate');
     setTimeout(function () {
-      if (!isPaused()) triggerBurst(width * 0.22, 86, 'celebrate');
+      if (!isPaused() && theme !== 'default') triggerBurst(width * 0.22, 86, 'celebrate');
     }, 240);
   }
 
@@ -324,7 +350,7 @@
     if (isPaused() || !canvas || !ctx || theme === 'default') return;
     launchRocket(width * 0.82, 220, width * 0.84, 62, isMobileViewport() ? 20 : 28);
     setTimeout(function () {
-      if (!isPaused()) launchRocket(width * 0.16, 200, width * 0.18, 68, isMobileViewport() ? 16 : 22);
+      if (!isPaused() && theme !== 'default') launchRocket(width * 0.16, 200, width * 0.18, 68, isMobileViewport() ? 16 : 22);
     }, 320);
   }
 
@@ -342,8 +368,6 @@
     var m = nextMode === 'lite' || nextMode === 'off' ? nextMode : 'full';
     mode = m;
     if (m === 'off') {
-      clearTimeout(ambientTimer);
-      ambientTimer = null;
       clearCanvasAndStop();
     } else {
       scheduleAmbient();
@@ -354,8 +378,6 @@
     theme = nextTheme === 'default' ? 'default' : (nextTheme === 'tet-2027' ? 'tet-2027' : 'jade-2027');
     RGB_PALETTE = theme === 'tet-2027' ? RGB_RUBY : RGB_JADE;
     if (theme === 'default') {
-      clearTimeout(ambientTimer);
-      ambientTimer = null;
       clearCanvasAndStop();
     } else if (mode !== 'off') {
       scheduleAmbient();
@@ -426,7 +448,7 @@
       document.addEventListener('visibilitychange', function () {
         if (document.hidden) {
           suspendRaf();
-          clearTimeout(ambientTimer);
+          clearAmbientTimers();
         } else {
           scheduleAmbient();
           ensureLoop();
@@ -445,6 +467,15 @@
 
     resize();
     scheduleAmbient();
+    clearTimeout(initialShotTimer);
+    if (!isPaused() && theme !== 'default') {
+      initialShotTimer = setTimeout(function () {
+        initialShotTimer = null;
+        if (!isPaused() && theme !== 'default' && !rockets.length && !particles.length) {
+          fireAmbientRocket();
+        }
+      }, 900);
+    }
     return true;
   }
 

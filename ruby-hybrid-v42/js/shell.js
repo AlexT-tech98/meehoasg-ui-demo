@@ -678,7 +678,7 @@
       var st = s.getState();
       if (st.effects === 'off' || st.theme === 'default') return;
       if (!NS.fireworks || typeof NS.fireworks.triggerBurst !== 'function') return;
-      if (e.target && e.target.closest('input, textarea, select, button, a, label, [role="dialog"], .rh-popover')) return;
+      if (e.target && e.target.closest('input, textarea, select, [role="dialog"], .rh-popover')) return;
       var now = Date.now();
       if (now - lastBurstAt < 180) return;
       lastBurstAt = now;
