@@ -1593,8 +1593,8 @@
 
     function finalize(qrImg) {
       var cs = getComputedStyle(document.documentElement);
-      var brandHex = (cs.getPropertyValue('--inv-brand') || '').trim() || '#16524e';
-      var dueInkHex = (cs.getPropertyValue('--inv-due-ink') || '').trim() || '#0b3330';
+      var brandHex = (cs.getPropertyValue('--inv-brand') || '').trim() || '#147485';
+      var dueInkHex = (cs.getPropertyValue('--inv-due-ink') || '').trim() || '#074252';
 
       txt('MEEHOASG', 48, 38, 42, true, brandHex);
       rightTxt('PHIẾU XÁC NHẬN ĐƠN HÀNG', 852, 40, 18, true, '#5c4b4e');

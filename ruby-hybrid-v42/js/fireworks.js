@@ -9,7 +9,7 @@
 
   var NS = (window.MEE_HYBRID = window.MEE_HYBRID || {});
 
-  var PALETTE_JADE = ['#FFE8C1', '#F7D28B', '#FFF9EE', '#A8F5DE', '#7CE6CC', '#FFE2B7'];
+  var PALETTE_JADE = ['#FFFFFF', '#CCF8FF', '#7CECF5', '#FFE8B8', '#A6F2FF', '#E8FDFF'];
   var PALETTE_RUBY = ['#FFE8C1', '#F7C97E', '#FFF8EC', '#FFD0BE', '#FFA499', '#FFE2B7'];
 
   var canvas = null;

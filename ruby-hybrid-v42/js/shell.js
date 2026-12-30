@@ -84,7 +84,7 @@
   function syncThemeMeta(theme) {
     var meta = document.querySelector('meta[name="theme-color"]');
     if (meta) {
-      meta.setAttribute('content', theme === 'default' ? '#f5f0ea' : theme === 'tet-2027' ? '#713038' : '#16524e');
+      meta.setAttribute('content', theme === 'default' ? '#f5f0ea' : theme === 'tet-2027' ? '#713038' : '#147485');
     }
     var sub = document.querySelector('#opening .opening-sub');
     if (sub) {
