@@ -491,7 +491,7 @@
     module: 'dashboard',
     datasetSize: 12,
     effects: 'full',
-    theme: 'tet-2027',
+    theme: 'jade-2027',
     simState: 'normal', // 'normal' | 'loading' | 'empty' | 'error'
     privacy: { revenue: false, average: false, debt: false, staff: false },
     filters: {
@@ -2277,7 +2277,7 @@
   }
 
   function setTheme(theme) {
-    var t = theme === 'default' ? 'default' : 'tet-2027';
+    var t = theme === 'default' ? 'default' : (theme === 'tet-2027' ? 'tet-2027' : 'jade-2027');
     state.theme = t;
     if (typeof document !== 'undefined' && document.documentElement) {
       document.documentElement.setAttribute('data-theme', t);

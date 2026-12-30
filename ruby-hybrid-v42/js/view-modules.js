@@ -1133,7 +1133,7 @@
           '<div class="adm-ctrl-group">' +
             '<span class="adm-ctrl-label">Giao diện hệ thống</span>' +
             '<div class="adm-seg-group">' +
-              [['tet-2027', 'Tết 2027'], ['default', 'Quanh năm']].map(function (opt) {
+              [['jade-2027', 'Xanh ngọc'], ['tet-2027', 'Đỏ Ruby'], ['default', 'Quanh năm']].map(function (opt) {
                 return '<button type="button" class="adm-seg-btn' + (st.theme === opt[0] ? ' is-active' : '') + '" data-adm-theme="' + opt[0] + '">' + opt[1] + '</button>';
               }).join('') +
             '</div>' +
@@ -1211,11 +1211,16 @@
         toast('Đã chuyển hiệu ứng: ' + b.textContent);
       });
     });
+    var THEME_TOASTS = {
+      'jade-2027': 'Đã bật giao diện Xanh ngọc.',
+      'tet-2027': 'Đã bật giao diện Đỏ Ruby.',
+      'default': 'Đã bật giao diện Quanh năm.'
+    };
     container.querySelectorAll('[data-adm-theme]').forEach(function (b) {
       b.addEventListener('click', function () {
         var t = b.getAttribute('data-adm-theme');
         s.setTheme(t);
-        toast(t === 'tet-2027' ? 'Đã bật giao diện Tết 2027.' : 'Đã bật giao diện Quanh năm.');
+        toast(THEME_TOASTS[t] || 'Đã đổi giao diện.');
       });
     });
     container.querySelectorAll('[data-adm-count]').forEach(function (b) {

@@ -9,7 +9,8 @@
 
   var NS = (window.MEE_HYBRID = window.MEE_HYBRID || {});
 
-  var PALETTE = ['#FFE8C1', '#F7C97E', '#FFF8EC', '#FFD0BE', '#FFA499', '#FFE2B7'];
+  var PALETTE_JADE = ['#FFE8C1', '#F7D28B', '#FFF9EE', '#A8F5DE', '#7CE6CC', '#FFE2B7'];
+  var PALETTE_RUBY = ['#FFE8C1', '#F7C97E', '#FFF8EC', '#FFD0BE', '#FFA499', '#FFE2B7'];
 
   var canvas = null;
   var ctx = null;
@@ -18,7 +19,7 @@
   var dpr = 1;
 
   var mode = 'full'; // 'full' | 'lite' | 'off'
-  var theme = 'tet-2027'; // 'tet-2027' | 'default'
+  var theme = 'jade-2027'; // 'jade-2027' | 'tet-2027' | 'default'
   var reducedMotion = false;
   var pausedOverlay = false;
   var pausedTyping = false;
@@ -91,7 +92,9 @@
     return { r: (n >> 16) & 255, g: (n >> 8) & 255, b: n & 255 };
   }
 
-  var RGB_PALETTE = PALETTE.map(hexToRgb);
+  var RGB_JADE = PALETTE_JADE.map(hexToRgb);
+  var RGB_RUBY = PALETTE_RUBY.map(hexToRgb);
+  var RGB_PALETTE = RGB_JADE;
 
   function pickColor() {
     return RGB_PALETTE[Math.floor(Math.random() * RGB_PALETTE.length)];
@@ -279,7 +282,7 @@
     var maxSpan = mode === 'lite' ? 2300 : 1700; // 2800-4500ms in full mode
     var delay = minDelay + Math.random() * maxSpan;
     ambientTimer = setTimeout(function () {
-      if (!isPaused() && theme === 'tet-2027') {
+      if (!isPaused() && theme !== 'default') {
         var rightSide = Math.random() < 0.65;
         var sx = rightSide ? width * (0.72 + Math.random() * 0.22) : width * (0.06 + Math.random() * 0.14);
         var sy = Math.min(height * 0.34, 240);
@@ -348,7 +351,8 @@
   }
 
   function setTheme(nextTheme) {
-    theme = nextTheme === 'default' ? 'default' : 'tet-2027';
+    theme = nextTheme === 'default' ? 'default' : (nextTheme === 'tet-2027' ? 'tet-2027' : 'jade-2027');
+    RGB_PALETTE = theme === 'tet-2027' ? RGB_RUBY : RGB_JADE;
     if (theme === 'default') {
       clearTimeout(ambientTimer);
       ambientTimer = null;

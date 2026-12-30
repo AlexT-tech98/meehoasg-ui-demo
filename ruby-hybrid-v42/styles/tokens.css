@@ -1,111 +1,110 @@
 /* hallmark: custom ruby-fresh-hybrid | shape: app screen | genre: modern-minimal | theme: custom | contrast: pass | v2.0.0 */
-/* Hallmark · pre-emit critique: P5 H5 E5 S5 R4 V5 · weakest: R, ruby silk and liquid glass risk visual weight; tiered blur to sticky chrome only and used specular hairlines on cards */
+/* Hallmark · pre-emit critique: P5 H5 E5 S5 R4 V5 · weakest: R, jade and ruby silk with liquid glass risk visual weight; tiered blur to sticky chrome only and used specular hairlines on cards */
 
 :root {
   --font-ui: 'Be Vietnam Pro', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
 
-  /* Exact Ruby Fresh Hybrid Palette (Tet 2027 — fresh light ruby silk, zero purple cast) */
-  --bg-base: #713038;
-  --wall-tint: #943f46;
-  --wall-grad: linear-gradient(180deg, rgba(237, 158, 130, 0.18) 0%, rgba(203, 105, 104, 0.29) 45%, rgba(138, 58, 65, 0.60) 100%);
-  --ink: #fffaf5;
-  --mut: #ffe4df;
+  /* Default Tết Đinh Mùi 2027 Palette: Xanh Ngọc Fresh Hybrid (jade-2027) */
+  --bg-base: #16524e;
+  --wall-tint: #1f6e67;
+  --wall-silk-image: url("../assets/jade-silk-bg.jpg");
+  --wall-grad: linear-gradient(180deg, rgba(132, 224, 208, 0.16) 0%, rgba(56, 158, 146, 0.26) 45%, rgba(18, 78, 74, 0.62) 100%);
+  --wall-scrim: rgba(11, 46, 44, 0.34);
+  --wall-silk-opacity: 0.56;
+
+  --ink: #f5fffc;
+  --mut: #cfece6;
+  --ink-soft: rgba(245, 255, 252, 0.90);
+  --ink-subtle: rgba(207, 236, 230, 0.80);
+
   --accent: #ffe8c1;
   --cta-bg: #ffe2b7;
-  --cta-ink: #4b091e;
-  --line: rgba(255, 232, 227, 0.24);
-
-  --glass-sidebar: rgba(111, 41, 43, 0.40);
-  --glass-panel: rgba(255, 223, 215, 0.07);
-  --glass-card: linear-gradient(150deg, rgba(255, 243, 233, 0.11), rgba(242, 163, 150, 0.04));
-  --glass-overlay: rgba(128, 59, 63, 0.92);
-  --toast-bg: rgba(54, 18, 24, 0.96);
-
-  --stage-wait: #ffdfae;
-  --stage-ship: #c4dcff;
-  --stage-pick: #e9c8fc;
-  --stage-done: #bfefd1;
-  --danger: #ffbbc1;
-  --success: #b5eac7;
-
-  /* Hallmark semantic aliases */
-  --color-paper: #713038;
-  --color-ink: #fffaf5;
-  --color-accent: #ffe8c1;
-  --color-accent-ink: #4b091e;
-
-  /* Supporting Ruby Fresh Surface & State Ramp */
-  --wall-scrim: rgba(74, 22, 29, 0.34);
-  --wall-silk-opacity: 0.56;
-  --ink-soft: rgba(255, 250, 245, 0.90);
-  --ink-subtle: rgba(255, 228, 223, 0.80);
-  --line-subtle: rgba(255, 232, 227, 0.14);
-  --line-strong: rgba(255, 232, 227, 0.40);
-  --line-specular: rgba(255, 245, 236, 0.34);
-
+  --cta-ink: #0b3330;
   --cta-hover: #ffedd0;
   --cta-active: #f7d29d;
 
-  --glass-lane: rgba(78, 27, 33, 0.48);
-  --glass-card-hover: linear-gradient(150deg, rgba(255, 245, 236, 0.16), rgba(242, 163, 150, 0.08));
-  --glass-card-selected: linear-gradient(150deg, rgba(255, 232, 193, 0.20), rgba(242, 163, 150, 0.10));
-  --glass-toolbar: rgba(78, 27, 34, 0.84);
-  --glass-dock: rgba(66, 21, 27, 0.90);
-  --glass-popover: rgba(94, 37, 43, 0.97);
-  --glass-input: rgba(56, 18, 24, 0.48);
-  --glass-input-focus: rgba(56, 18, 24, 0.68);
-  --glass-btn: rgba(255, 232, 227, 0.11);
-  --glass-btn-hover: rgba(255, 232, 227, 0.20);
-  --glass-pill: rgba(255, 232, 227, 0.09);
-  --glass-pill-active: rgba(255, 232, 193, 0.22);
-  --thumb-bg: rgba(54, 18, 24, 0.56);
+  /* Hallmark semantic aliases */
+  --color-paper: #16524e;
+  --color-ink: #f5fffc;
+  --color-accent: #ffe8c1;
+  --color-accent-ink: #0b3330;
 
-  /* 3-Tier Elevation & Surface Tokens (v4.2) */
-  --surface-section: rgba(58, 18, 25, 0.56);
-  --surface-section-head: rgba(42, 12, 18, 0.52);
-  --surface-well: rgba(38, 11, 16, 0.58);
-  --surface-chrome-bar: rgba(64, 20, 26, 0.96);
+  --line: rgba(208, 245, 236, 0.24);
+  --line-subtle: rgba(208, 245, 236, 0.14);
+  --line-strong: rgba(208, 245, 236, 0.42);
+  --line-specular: rgba(232, 255, 249, 0.34);
   --line-chrome: rgba(255, 226, 183, 0.30);
-  --bucket-debt-head: rgba(145, 32, 48, 0.44);
-  --bucket-clear-head: rgba(24, 92, 64, 0.36);
 
-  --backdrop: rgba(32, 9, 14, 0.64);
-  --lightbox-bg: rgba(24, 8, 12, 0.96);
-  --toast-ink: #fffaf5;
-  --toast-err-bg: rgba(82, 18, 27, 0.98);
-  --toast-err-border: rgba(255, 187, 193, 0.52);
+  --glass-sidebar: rgba(17, 68, 64, 0.46);
+  --glass-panel: rgba(212, 248, 239, 0.08);
+  --glass-lane: rgba(14, 58, 55, 0.50);
+  --glass-card: linear-gradient(150deg, rgba(232, 255, 249, 0.12), rgba(112, 214, 196, 0.05));
+  --glass-card-hover: linear-gradient(150deg, rgba(236, 255, 250, 0.17), rgba(112, 214, 196, 0.09));
+  --glass-card-selected: linear-gradient(150deg, rgba(255, 232, 193, 0.20), rgba(112, 214, 196, 0.10));
+  --glass-overlay: rgba(19, 76, 72, 0.94);
+  --glass-toolbar: rgba(13, 55, 52, 0.86);
+  --glass-dock: rgba(11, 46, 44, 0.92);
+  --glass-popover: rgba(16, 66, 62, 0.97);
+  --glass-input: rgba(9, 40, 38, 0.50);
+  --glass-input-focus: rgba(9, 40, 38, 0.70);
+  --glass-btn: rgba(216, 249, 240, 0.11);
+  --glass-btn-hover: rgba(216, 249, 240, 0.20);
+  --glass-pill: rgba(216, 249, 240, 0.09);
+  --glass-pill-active: rgba(255, 232, 193, 0.22);
+  --thumb-bg: rgba(9, 38, 36, 0.56);
 
-  --stage-wait-bg: rgba(255, 223, 174, 0.14);
+  /* 3-Tier Elevation & Surface Tokens */
+  --surface-section: rgba(12, 49, 46, 0.58);
+  --surface-section-head: rgba(8, 34, 32, 0.54);
+  --surface-well: rgba(7, 30, 29, 0.60);
+  --surface-chrome-bar: rgba(11, 44, 42, 0.96);
+  --bucket-debt-head: rgba(138, 38, 52, 0.44);
+  --bucket-clear-head: rgba(20, 108, 86, 0.44);
+
+  --backdrop: rgba(6, 24, 23, 0.66);
+  --lightbox-bg: rgba(5, 20, 19, 0.96);
+  --toast-bg: rgba(9, 38, 36, 0.96);
+  --toast-ink: #f5fffc;
+  --toast-err-bg: rgba(102, 24, 36, 0.98);
+  --toast-err-border: rgba(255, 194, 199, 0.54);
+
+  --stage-wait: #ffdfae;
+  --stage-wait-bg: rgba(255, 223, 174, 0.15);
   --stage-wait-border: rgba(255, 223, 174, 0.36);
-  --stage-ship-bg: rgba(196, 220, 255, 0.14);
-  --stage-ship-border: rgba(196, 220, 255, 0.36);
-  --stage-pick-bg: rgba(233, 200, 252, 0.14);
-  --stage-pick-border: rgba(233, 200, 252, 0.36);
-  --stage-done-bg: rgba(191, 239, 209, 0.14);
-  --stage-done-border: rgba(191, 239, 209, 0.36);
+  --stage-ship: #bfe0ff;
+  --stage-ship-bg: rgba(191, 224, 255, 0.15);
+  --stage-ship-border: rgba(191, 224, 255, 0.36);
+  --stage-pick: #ead0ff;
+  --stage-pick-bg: rgba(234, 208, 255, 0.15);
+  --stage-pick-border: rgba(234, 208, 255, 0.36);
+  --stage-done: #a8f5ce;
+  --stage-done-bg: rgba(168, 245, 206, 0.15);
+  --stage-done-border: rgba(168, 245, 206, 0.36);
 
-  --danger-bg: rgba(255, 187, 193, 0.15);
-  --danger-border: rgba(255, 187, 193, 0.42);
+  --danger: #ffc2c7;
+  --danger-bg: rgba(255, 194, 199, 0.15);
+  --danger-border: rgba(255, 194, 199, 0.44);
   --danger-cta-bg: rgba(176, 42, 55, 0.94);
   --danger-cta-ink: #fffaf5;
-  --success-bg: rgba(181, 234, 199, 0.15);
-  --success-border: rgba(181, 234, 199, 0.40);
+  --success: #a8f5ce;
+  --success-bg: rgba(168, 245, 206, 0.15);
+  --success-border: rgba(168, 245, 206, 0.40);
   --warn: #ffdfae;
   --warn-bg: rgba(255, 223, 174, 0.16);
   --warn-border: rgba(255, 223, 174, 0.40);
 
   --badge-walkin-bg: rgba(255, 232, 193, 0.18);
   --badge-walkin-ink: #ffe8c1;
-  --badge-lock-bg: rgba(255, 232, 227, 0.12);
-  --badge-lock-ink: #ffe4df;
+  --badge-lock-bg: rgba(208, 245, 236, 0.13);
+  --badge-lock-ink: #cfece6;
 
   --focus-ring: #ffe8c1;
   --selection-bg: rgba(255, 226, 183, 0.30);
-  --selection-ink: #fffaf5;
+  --selection-ink: #f5fffc;
 
-  --shadow-soft: 0 8px 24px rgba(34, 8, 13, 0.24);
-  --shadow-overlay: 0 20px 52px rgba(26, 6, 10, 0.46);
-  --shadow-dock: 0 12px 32px rgba(26, 6, 10, 0.42);
+  --shadow-soft: 0 8px 24px rgba(5, 24, 23, 0.28);
+  --shadow-overlay: 0 20px 52px rgba(4, 18, 17, 0.50);
+  --shadow-dock: 0 12px 32px rgba(4, 18, 17, 0.46);
 
   --blur-chrome: 12px;
   --blur-overlay: 22px;
@@ -142,10 +141,115 @@
   color-scheme: dark;
 }
 
+:root[data-theme="tet-2027"] {
+  /* Đỏ Ruby Fresh Hybrid Palette (fresh light ruby silk, zero purple cast) */
+  --bg-base: #713038;
+  --wall-tint: #943f46;
+  --wall-silk-image: url("../assets/ruby-silk-bg.jpg");
+  --wall-grad: linear-gradient(180deg, rgba(237, 158, 130, 0.18) 0%, rgba(203, 105, 104, 0.29) 45%, rgba(138, 58, 65, 0.60) 100%);
+  --wall-scrim: rgba(74, 22, 29, 0.34);
+  --wall-silk-opacity: 0.56;
+
+  --ink: #fffaf5;
+  --mut: #ffe4df;
+  --ink-soft: rgba(255, 250, 245, 0.90);
+  --ink-subtle: rgba(255, 228, 223, 0.80);
+
+  --accent: #ffe8c1;
+  --cta-bg: #ffe2b7;
+  --cta-ink: #4b091e;
+  --cta-hover: #ffedd0;
+  --cta-active: #f7d29d;
+
+  --color-paper: #713038;
+  --color-ink: #fffaf5;
+  --color-accent: #ffe8c1;
+  --color-accent-ink: #4b091e;
+
+  --line: rgba(255, 232, 227, 0.24);
+  --line-subtle: rgba(255, 232, 227, 0.14);
+  --line-strong: rgba(255, 232, 227, 0.40);
+  --line-specular: rgba(255, 245, 236, 0.34);
+  --line-chrome: rgba(255, 226, 183, 0.30);
+
+  --glass-sidebar: rgba(111, 41, 43, 0.40);
+  --glass-panel: rgba(255, 223, 215, 0.07);
+  --glass-lane: rgba(78, 27, 33, 0.48);
+  --glass-card: linear-gradient(150deg, rgba(255, 243, 233, 0.11), rgba(242, 163, 150, 0.04));
+  --glass-card-hover: linear-gradient(150deg, rgba(255, 245, 236, 0.16), rgba(242, 163, 150, 0.08));
+  --glass-card-selected: linear-gradient(150deg, rgba(255, 232, 193, 0.20), rgba(242, 163, 150, 0.10));
+  --glass-overlay: rgba(128, 59, 63, 0.92);
+  --glass-toolbar: rgba(78, 27, 34, 0.84);
+  --glass-dock: rgba(66, 21, 27, 0.90);
+  --glass-popover: rgba(94, 37, 43, 0.97);
+  --glass-input: rgba(56, 18, 24, 0.48);
+  --glass-input-focus: rgba(56, 18, 24, 0.68);
+  --glass-btn: rgba(255, 232, 227, 0.11);
+  --glass-btn-hover: rgba(255, 232, 227, 0.20);
+  --glass-pill: rgba(255, 232, 227, 0.09);
+  --glass-pill-active: rgba(255, 232, 193, 0.22);
+  --thumb-bg: rgba(54, 18, 24, 0.56);
+
+  --surface-section: rgba(58, 18, 25, 0.56);
+  --surface-section-head: rgba(42, 12, 18, 0.52);
+  --surface-well: rgba(38, 11, 16, 0.58);
+  --surface-chrome-bar: rgba(64, 20, 26, 0.96);
+  --bucket-debt-head: rgba(145, 32, 48, 0.44);
+  --bucket-clear-head: rgba(24, 92, 64, 0.36);
+
+  --backdrop: rgba(32, 9, 14, 0.64);
+  --lightbox-bg: rgba(24, 8, 12, 0.96);
+  --toast-bg: rgba(54, 18, 24, 0.96);
+  --toast-ink: #fffaf5;
+  --toast-err-bg: rgba(82, 18, 27, 0.98);
+  --toast-err-border: rgba(255, 187, 193, 0.52);
+
+  --stage-wait: #ffdfae;
+  --stage-wait-bg: rgba(255, 223, 174, 0.14);
+  --stage-wait-border: rgba(255, 223, 174, 0.36);
+  --stage-ship: #c4dcff;
+  --stage-ship-bg: rgba(196, 220, 255, 0.14);
+  --stage-ship-border: rgba(196, 220, 255, 0.36);
+  --stage-pick: #e9c8fc;
+  --stage-pick-bg: rgba(233, 200, 252, 0.14);
+  --stage-pick-border: rgba(233, 200, 252, 0.36);
+  --stage-done: #bfefd1;
+  --stage-done-bg: rgba(191, 239, 209, 0.14);
+  --stage-done-border: rgba(191, 239, 209, 0.36);
+
+  --danger: #ffbbc1;
+  --danger-bg: rgba(255, 187, 193, 0.15);
+  --danger-border: rgba(255, 187, 193, 0.42);
+  --danger-cta-bg: rgba(176, 42, 55, 0.94);
+  --danger-cta-ink: #fffaf5;
+  --success: #b5eac7;
+  --success-bg: rgba(181, 234, 199, 0.15);
+  --success-border: rgba(181, 234, 199, 0.40);
+  --warn: #ffdfae;
+  --warn-bg: rgba(255, 223, 174, 0.16);
+  --warn-border: rgba(255, 223, 174, 0.40);
+
+  --badge-walkin-bg: rgba(255, 232, 193, 0.18);
+  --badge-walkin-ink: #ffe8c1;
+  --badge-lock-bg: rgba(255, 232, 227, 0.12);
+  --badge-lock-ink: #ffe4df;
+
+  --focus-ring: #ffe8c1;
+  --selection-bg: rgba(255, 226, 183, 0.30);
+  --selection-ink: #fffaf5;
+
+  --shadow-soft: 0 8px 24px rgba(34, 8, 13, 0.24);
+  --shadow-overlay: 0 20px 52px rgba(26, 6, 10, 0.46);
+  --shadow-dock: 0 12px 32px rgba(26, 6, 10, 0.42);
+
+  color-scheme: dark;
+}
+
 :root[data-theme="default"] {
   /* Year-round Warm Pearl-Ivory operational theme (Tet silk & seasonal effects stripped) */
   --bg-base: #f5f0ea;
   --wall-tint: #ebe3da;
+  --wall-silk-image: none;
   --wall-grad: linear-gradient(180deg, rgba(249, 245, 240, 0.96) 0%, rgba(240, 233, 224, 0.98) 100%);
   --wall-scrim: rgba(245, 240, 234, 0);
   --wall-silk-opacity: 0;

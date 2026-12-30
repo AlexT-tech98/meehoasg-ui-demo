@@ -19,7 +19,7 @@
   content: "";
   position: absolute;
   inset: 0;
-  background-image: url("../assets/ruby-silk-bg.jpg");
+  background-image: var(--wall-silk-image);
   background-size: cover;
   background-position: center;
   opacity: var(--wall-silk-opacity);

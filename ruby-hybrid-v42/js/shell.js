@@ -84,14 +84,21 @@
   function syncThemeMeta(theme) {
     var meta = document.querySelector('meta[name="theme-color"]');
     if (meta) {
-      meta.setAttribute('content', theme === 'default' ? '#f5f0ea' : '#713038');
+      meta.setAttribute('content', theme === 'default' ? '#f5f0ea' : theme === 'tet-2027' ? '#713038' : '#16524e');
     }
     var sub = document.querySelector('#opening .opening-sub');
     if (sub) {
       sub.textContent = theme === 'default'
-        ? 'Vận hành quanh năm · Ruby Fresh Hybrid'
-        : 'Tết Đinh Mùi 2027 · Ruby Fresh Hybrid';
+        ? 'Chế độ vận hành Quanh năm'
+        : theme === 'tet-2027'
+        ? 'Tết Đinh Mùi 2027 · Ruby Fresh Hybrid'
+        : 'Tết Đinh Mùi 2027 · Xanh Ngọc Hybrid';
     }
+    document.title = theme === 'default'
+      ? 'MEEHOASG OPS · Vận hành'
+      : theme === 'tet-2027'
+      ? 'MEEHOASG OPS · Ruby Fresh Hybrid'
+      : 'MEEHOASG OPS · Xanh Ngọc Hybrid';
   }
 
   function dismissSplash(immediate) {
@@ -110,7 +117,7 @@
     splashTimers.push(setTimeout(function () {
       el.classList.add('is-gone');
       var st = store().getState();
-      if (st.theme === 'tet-2027' && st.effects !== 'off' && NS.fireworks && typeof NS.fireworks.triggerWelcome === 'function') {
+      if (st.theme !== 'default' && st.effects !== 'off' && NS.fireworks && typeof NS.fireworks.triggerWelcome === 'function') {
         NS.fireworks.triggerWelcome();
       }
     }, 540));
@@ -130,7 +137,7 @@
     splashTimers.push(setTimeout(function () {
       el.classList.add('is-gone');
       var cur = store().getState();
-      if (cur.theme === 'tet-2027' && cur.effects !== 'off' && NS.fireworks && typeof NS.fireworks.triggerWelcome === 'function') {
+      if (cur.theme !== 'default' && cur.effects !== 'off' && NS.fireworks && typeof NS.fireworks.triggerWelcome === 'function') {
         NS.fireworks.triggerWelcome();
       }
     }, 720));
@@ -149,7 +156,7 @@
     if (count) s.setDatasetSize(Number(count));
 
     var theme = params.get('theme');
-    if (theme === 'default' || theme === 'tet-2027') {
+    if (theme === 'jade-2027' || theme === 'tet-2027' || theme === 'default') {
       s.setTheme(theme);
     }
 
@@ -237,7 +244,7 @@
       );
     }).join('');
 
-    var brandTag = st.theme === 'tet-2027' ? 'Tết 2027' : 'Vận hành';
+    var brandTag = st.theme === 'default' ? 'Vận hành' : 'Tết 2027';
 
     return (
       '<div class="rh-shell-desktop">' +
@@ -276,8 +283,9 @@
               '<label class="rh-ctrl-field">' +
                 '<span class="rh-ctrl-label">Giao diện</span>' +
                 '<select id="shellThemeSelect" class="rh-select rh-ctrl-select" aria-label="Chọn giao diện">' +
-                  '<option value="tet-2027"' + (st.theme === 'tet-2027' ? ' selected' : '') + '>Tết 2027</option>' +
-                  '<option value="default"' + (st.theme === 'default' ? ' selected' : '') + '>Mặc định</option>' +
+                  '<option value="jade-2027"' + (st.theme === 'jade-2027' ? ' selected' : '') + '>Xanh ngọc</option>' +
+                  '<option value="tet-2027"' + (st.theme === 'tet-2027' ? ' selected' : '') + '>Đỏ Ruby</option>' +
+                  '<option value="default"' + (st.theme === 'default' ? ' selected' : '') + '>Quanh năm</option>' +
                 '</select>' +
               '</label>' +
               '<label class="rh-ctrl-field">' +
@@ -445,9 +453,16 @@
     var themeSel = document.getElementById('shellThemeSelect');
     if (themeSel) {
       themeSel.addEventListener('change', function (e) {
-        store().setTheme(e.target.value);
-        syncThemeMeta(e.target.value);
-        toast(e.target.value === 'tet-2027' ? 'Đã bật giao diện Tết Đinh Mùi 2027.' : 'Đã chuyển sang giao diện Quanh năm.');
+        var val = e.target.value;
+        store().setTheme(val);
+        syncThemeMeta(val);
+        toast(
+          val === 'jade-2027'
+            ? 'Đã bật giao diện Tết Đinh Mùi 2027 · Xanh ngọc.'
+            : val === 'tet-2027'
+            ? 'Đã bật giao diện Tết Đinh Mùi 2027 · Đỏ Ruby.'
+            : 'Đã chuyển sang giao diện Quanh năm.'
+        );
       });
     }
 
@@ -661,7 +676,7 @@
       var s = store();
       if (!s) return;
       var st = s.getState();
-      if (st.effects === 'off' || st.theme !== 'tet-2027') return;
+      if (st.effects === 'off' || st.theme === 'default') return;
       if (!NS.fireworks || typeof NS.fireworks.triggerBurst !== 'function') return;
       if (e.target && e.target.closest('input, textarea, select, button, a, label, [role="dialog"], .rh-popover')) return;
       var now = Date.now();

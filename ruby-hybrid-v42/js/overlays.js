@@ -1592,10 +1592,14 @@
     }
 
     function finalize(qrImg) {
-      txt('MEEHOASG', 48, 38, 42, true, '#713038');
+      var cs = getComputedStyle(document.documentElement);
+      var brandHex = (cs.getPropertyValue('--inv-brand') || '').trim() || '#16524e';
+      var dueInkHex = (cs.getPropertyValue('--inv-due-ink') || '').trim() || '#0b3330';
+
+      txt('MEEHOASG', 48, 38, 42, true, brandHex);
       rightTxt('PHIẾU XÁC NHẬN ĐƠN HÀNG', 852, 40, 18, true, '#5c4b4e');
       rightTxt('Mã đơn: ' + data.o.id, 852, 66, 16, false, '#5c4b4e');
-      c.fillStyle = '#713038';
+      c.fillStyle = brandHex;
       c.fillRect(48, 96, 580, 5);
       c.fillStyle = '#53a0ae';
       c.fillRect(628, 96, 224, 5);
@@ -1622,16 +1626,16 @@
       fy += 42;
 
       roundBox(48, fy, 804, 54, 12, data.due ? '#fff5ea' : '#ecfdf5', data.due ? '#e7c89c' : '#a7f3d0');
-      txt('Còn thanh toán', 68, fy + 14, 24, true, data.due ? '#4b091e' : '#15803d');
-      rightTxt(f.vnd(data.due), 832, fy + 12, 28, true, data.due ? '#4b091e' : '#15803d');
+      txt('Còn thanh toán', 68, fy + 14, 24, true, data.due ? dueInkHex : '#15803d');
+      rightTxt(f.vnd(data.due), 832, fy + 12, 28, true, data.due ? dueInkHex : '#15803d');
 
       var top = fy + 74;
       if (data.due) {
         roundBox(48, top, 398, 134, 14, '#faf6f4', '#e5d8d6');
         txt('Chuyển khoản VIB', 68, top + 16, 15, true, '#5c4b4e');
-        txt(INVOICE_BANK.label + ' · ' + INVOICE_BANK.account, 68, top + 42, 25, true, '#713038');
+        txt(INVOICE_BANK.label + ' · ' + INVOICE_BANK.account, 68, top + 42, 25, true, brandHex);
         txt(INVOICE_BANK.name, 68, top + 76, 20, true, '#191214');
-        txt('Số tiền: ' + f.vnd(data.due), 68, top + 104, 19, true, '#4b091e');
+        txt('Số tiền: ' + f.vnd(data.due), 68, top + 104, 19, true, dueInkHex);
 
         roundBox(48, top + 150, 398, 142, 12, '#fef3c7', '#d97706');
         txt('Lưu ý quan trọng', 68, top + 164, 16, true, '#78350f');
@@ -1645,7 +1649,7 @@
           var dh = (qrImg.naturalHeight || 320) * scale;
           c.drawImage(qrImg, 466 + (386 - dw) / 2, top + (360 - dh) / 2, dw, dh);
         } else {
-          txt('VietQR VIB · ' + INVOICE_BANK.account, 520, top + 160, 20, true, '#713038');
+          txt('VietQR VIB · ' + INVOICE_BANK.account, 520, top + 160, 20, true, brandHex);
         }
       } else {
         roundBox(48, top + 20, 804, 180, 16, '#ecfdf5', '#a7f3d0');
@@ -1654,7 +1658,7 @@
 
       var thanks = 'MEEHOASG xin cảm ơn Quý khách';
       c.font = 'bold 24px "Be Vietnam Pro", Arial, sans-serif';
-      txt(thanks, (900 - c.measureText(thanks).width) / 2, 1148, 24, true, '#713038');
+      txt(thanks, (900 - c.measureText(thanks).width) / 2, 1148, 24, true, brandHex);
 
       canvas.toBlob(function (blob) {
         if (!blob) {
@@ -2451,7 +2455,7 @@
           '</div>' +
           '<div class="rh-field-grid">' +
             '<div class="rh-field"><label for="rmCount">Số đơn mẫu</label><select id="rmCount" class="rh-select">' + [12, 50, 100, 200].map(function (n) { return '<option value="' + n + '"' + (st.datasetSize === n ? ' selected' : '') + '>' + n + ' đơn</option>'; }).join('') + '</select></div>' +
-            '<div class="rh-field"><label for="rmTheme">Giao diện</label><select id="rmTheme" class="rh-select"><option value="tet-2027"' + (st.theme === 'tet-2027' ? ' selected' : '') + '>Tết 2027</option><option value="default"' + (st.theme === 'default' ? ' selected' : '') + '>Quanh năm</option></select></div>' +
+            '<div class="rh-field"><label for="rmTheme">Giao diện</label><select id="rmTheme" class="rh-select"><option value="jade-2027"' + (st.theme !== 'tet-2027' && st.theme !== 'default' ? ' selected' : '') + '>Xanh ngọc</option><option value="tet-2027"' + (st.theme === 'tet-2027' ? ' selected' : '') + '>Đỏ Ruby</option><option value="default"' + (st.theme === 'default' ? ' selected' : '') + '>Quanh năm</option></select></div>' +
             '<div class="rh-field"><label for="rmEffects">Hiệu ứng</label><select id="rmEffects" class="rh-select"><option value="full"' + (st.effects === 'full' ? ' selected' : '') + '>Đầy đủ</option><option value="lite"' + (st.effects === 'lite' ? ' selected' : '') + '>Nhẹ</option><option value="off"' + (st.effects === 'off' ? ' selected' : '') + '>Tắt</option></select></div>' +
             '<div class="rh-field"><label for="rmSim">Trạng thái UI</label><select id="rmSim" class="rh-select"><option value="normal"' + (st.simState === 'normal' ? ' selected' : '') + '>Bình thường</option><option value="loading"' + (st.simState === 'loading' ? ' selected' : '') + '>Loading</option><option value="empty"' + (st.simState === 'empty' ? ' selected' : '') + '>Empty</option><option value="error"' + (st.simState === 'error' ? ' selected' : '') + '>Error</option></select></div>' +
           '</div>' +
@@ -2498,6 +2502,12 @@
       admin: { label: 'Cài đặt', icon: 'admin' }
     };
 
+    var nextThemeInfo = st.theme === 'tet-2027'
+      ? { next: 'default', label: 'Đổi: Quanh năm', msg: 'Đã bật giao diện Quanh năm.' }
+      : st.theme === 'default'
+      ? { next: 'jade-2027', label: 'Đổi: Xanh ngọc', msg: 'Đã bật giao diện Xanh ngọc.' }
+      : { next: 'tet-2027', label: 'Đổi: Đỏ Ruby', msg: 'Đã bật giao diện Đỏ Ruby.' };
+
     var layer = document.createElement('div');
     layer.className = 'rh-ov-layer is-sheet';
     layer.innerHTML =
@@ -2523,7 +2533,7 @@
           '</div>' +
           '<div style="display:flex;gap:var(--space-2);flex-wrap:wrap">' +
             '<button type="button" class="rh-btn rh-btn-secondary" id="mmRoleBtn"><span class="ico ico-sm">' + icon('user') + '</span><span>Đổi vai trò / Mô phỏng</span></button>' +
-            '<button type="button" class="rh-btn rh-btn-secondary" id="mmThemeBtn">' + (st.theme === 'tet-2027' ? 'Đổi: Quanh năm' : 'Đổi: Tết 2027') + '</button>' +
+            '<button type="button" class="rh-btn rh-btn-secondary" id="mmThemeBtn">' + esc(nextThemeInfo.label) + '</button>' +
           '</div>' +
         '</div>' +
       '</div>';
@@ -2542,8 +2552,9 @@
       openRoleModal();
     });
     layer.querySelector('#mmThemeBtn').addEventListener('click', function () {
-      s.setTheme(st.theme === 'tet-2027' ? 'default' : 'tet-2027');
+      s.setTheme(nextThemeInfo.next);
       closeTop();
+      toast(nextThemeInfo.msg);
     });
     layer.addEventListener('click', function (e) { if (e.target === layer) closeTop(); });
 
